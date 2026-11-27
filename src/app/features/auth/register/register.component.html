@@ -1,0 +1,119 @@
+<main class="auth-page">
+  <!-- Live Theme Toggle -->
+  <button type="button" class="theme-toggle" (click)="themeService.toggleTheme()" [attr.aria-label]="
+      themeService.currentTheme() === 'warm-paper'
+        ? 'Switch to Midnight Library dark theme'
+        : 'Switch to Warm Paper light theme'
+    ">
+    @if (themeService.currentTheme() === 'warm-paper') {
+    <span>🌙 Midnight</span>
+    } @else {
+    <span>☀️ Warm Paper</span>
+    }
+  </button>
+
+  <section class="auth-card">
+    <header class="auth-header">
+      <p class="eyebrow">Reading Tracker</p>
+      <h1>Begin your reading log</h1>
+      <p class="subtitle">
+        Create your account to track books, streaks, and reading milestones.
+      </p>
+    </header>
+
+    @if (serverError()) {
+    <div class="alert-error" role="alert">
+      {{ serverError() }}
+    </div>
+    }
+
+    <form class="auth-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Display Name -->
+      <div class="form-field">
+        <label for="displayName">Display Name</label>
+        <input id="displayName" type="text" formControlName="displayName"
+          [class.input-error]="isFieldInvalid('displayName')" placeholder="How should we greet you?"
+          autocomplete="name" />
+        @if (isFieldInvalid('displayName')) {
+        <span class="error-text">
+          @if (f.displayName.hasError('required')) {
+          Display name is required.
+          } @else if (f.displayName.hasError('trimmedMinLength')) {
+          Must be at least {{ constraints.minDisplayNameLength }} non-whitespace characters.
+          } @else if (f.displayName.hasError('maxlength')) {
+          Must not exceed {{ constraints.maxDisplayNameLength }} characters.
+          } @else if (f.displayName.hasError('serverError')) {
+          {{ f.displayName.getError('serverError') }}
+          }
+        </span>
+        }
+      </div>
+
+      <!-- Email -->
+      <div class="form-field">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" [class.input-error]="isFieldInvalid('email')"
+          placeholder="reader@example.com" autocomplete="email" />
+        @if (isFieldInvalid('email')) {
+        <span class="error-text">
+          @if (f.email.hasError('required')) {
+          Email is required.
+          } @else if (f.email.hasError('email')) {
+          Please enter a valid email address.
+          }
+        </span>
+        }
+      </div>
+
+      <!-- Password -->
+      <div class="form-field">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+            [class.input-error]="isFieldInvalid('password')" placeholder="Create a strong password"
+            autocomplete="new-password" />
+          <button type="button" class="toggle-visibility" (click)="togglePasswordVisibility()">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (isFieldInvalid('password')) {
+        <span class="error-text">
+          @if (f.password.hasError('required')) {
+          Password is required.
+          } @else if (f.password.hasError('minlength')) {
+          Must be at least 8 characters.
+          } @else if (f.password.hasError('pattern')) {
+          Include uppercase, lowercase, and a number.
+          }
+        </span>
+        }
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-field">
+        <label for="confirmPassword">Confirm Password</label>
+        <input id="confirmPassword" [type]="showPassword() ? 'text' : 'password'" formControlName="confirmPassword"
+          [class.input-error]="
+            isFieldInvalid('confirmPassword') ||
+            (registerForm.hasError('passwordMismatch') && f.confirmPassword.touched)
+          " placeholder="Re-enter your password" autocomplete="new-password" />
+        @if (isFieldInvalid('confirmPassword')) {
+        <span class="error-text">Please confirm your password.</span>
+        } @else if (
+        registerForm.hasError('passwordMismatch') && f.confirmPassword.touched
+        ) {
+        <span class="error-text">Passwords do not match.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creating Account...' : 'Create Account' }}
+      </button>
+    </form>
+
+    <footer class="auth-footer">
+      <span>Already have an account?</span>
+      <a routerLink="/login">Sign in</a>
+    </footer>
+  </section>
+</main>
